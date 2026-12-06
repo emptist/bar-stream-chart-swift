@@ -1,0 +1,46 @@
+name: bar-stream-chart-swift
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      # The runners already ship Swift; no setup step is needed.
+      - name: Show toolchain
+        run: |
+          swift --version
+          uname -a
+
+      - name: Build
+        run: swift build -c release --disable-sandbox
+
+      - name: Build with strict concurrency checking
+        run: |
+          swift build -c release --disable-sandbox \
+            -Xswiftc -strict-concurrency=complete \
+            -Xswiftc -swift-version -Xswiftc 6
+
+      - name: Test
+        run: swift test --disable-sandbox
+
+  # The off-screen rendering and pixel assertions are macOS-only
+  # (AppKit). The rest of the suite runs on both.
+  render-macos:
+    name: render check (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: swift test --disable-sandbox --filter "renders|pixels|ChartView"
