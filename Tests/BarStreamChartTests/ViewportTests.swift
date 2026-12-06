@@ -17,10 +17,6 @@ import Testing
 
 @testable import BarStreamChart
 
-#if canImport(CoreGraphics)
-import CoreGraphics
-#endif
-
 // MARK: - Helpers
 
 func pushBars(_ chart: Chart, _ n: Int) -> Chart {
@@ -166,7 +162,7 @@ func axesArePerFrame() {
         emptyChart(geometry: Geometry(width: 800, height: 600), scale: .linear),
         50)
 
-    let withMouse = frame(chart, vp: defaultViewport(total: 50), mouse: CGPoint(x: 100, y: 100))
+    let withMouse = frame(chart, vp: defaultViewport(total: 50), mouse: Point(x: 100, y: 100))
     let withoutMouse = frame(chart, vp: defaultViewport(total: 50), mouse: nil)
 
     #expect(withoutMouse.crosshair.isEmpty)
@@ -182,7 +178,7 @@ func crosshairLabel() {
         emptyChart(geometry: Geometry(width: 800, height: 600), scale: .linear),
         50)
 
-    let f = frame(chart, vp: defaultViewport(total: 50), mouse: CGPoint(x: 100, y: 300))
+    let f = frame(chart, vp: defaultViewport(total: 50), mouse: Point(x: 100, y: 300))
     let label = f.crosshair.first {
         if case .text(let id, _, _, _, _, _) = $0 { return id.raw == "crosshair:p" }
         return false

@@ -33,6 +33,64 @@
 
 import Foundation
 
+// MARK: - Point
+
+/// A point in the chart's coordinate space.
+///
+/// The core does not use `CGPoint`, because CoreGraphics is an Apple
+/// framework and the core must stay framework-neutral -- it is also
+/// consumed by the wire-protocol backend, which runs anywhere. The
+/// backends convert to their own point type.
+public struct Point: Equatable {
+    public var x: Double
+    public var y: Double
+
+    public init(x: Double, y: Double) {
+        self.x = x
+        self.y = y
+    }
+}
+
+// MARK: - Rect
+
+/// An axis-aligned rectangle in the chart's coordinate space.
+///
+/// Framework-neutral, like `Point`.
+public struct Rect: Equatable {
+    public var x: Double
+    public var y: Double
+    public var width: Double
+    public var height: Double
+
+    public init(x: Double, y: Double, width: Double, height: Double) {
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+    }
+
+    public var minX: Double { x }
+    public var minY: Double { y }
+    public var maxX: Double { x + width }
+    public var maxY: Double { y + height }
+    public var midX: Double { x + width / 2 }
+    public var midY: Double { y + height / 2 }
+
+    /// Whether a point lies inside the rectangle.
+    public func contains(_ p: Point) -> Bool {
+        p.x >= x && p.x <= x + width && p.y >= y && p.y <= y + height
+    }
+}
+
+/// The smallest rectangle containing both.
+public func union(_ a: Rect, _ b: Rect) -> Rect {
+    let minX = min(a.minX, b.minX)
+    let minY = min(a.minY, b.minY)
+    let maxX = max(a.maxX, b.maxX)
+    let maxY = max(a.maxY, b.maxY)
+    return Rect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+}
+
 // MARK: - Geometry constants
 //
 // Copied verbatim from the Gleam original. They are part of the

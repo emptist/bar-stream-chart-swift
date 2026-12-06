@@ -78,7 +78,7 @@ open class ChartView: NSView {
 
     /// The element under a point in the view's coordinates.
     open func element(at point: CGPoint) -> HitRegion? {
-        hitElement(at: point, in: hitRegions)
+        hitElement(at: chartPoint(point), in: hitRegions)
     }
 
     open override func mouseMoved(with event: NSEvent) {
