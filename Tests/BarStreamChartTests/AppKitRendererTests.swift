@@ -113,14 +113,14 @@ func hitRegionsCollected() {
 @Test("hit testing picks the topmost element, like the renderer does")
 func hitTestingTopmostWins() {
     let regions = [
-        HitRegion(id: "candle:0", rect: Rect(x: 0, y: 0, width: 50, height: 50)),
-        HitRegion(id: "candle:1", rect: Rect(x: 40, y: 0, width: 50, height: 50)),
+        HitRegion(id: "candle:0", rect: CGRect(x: 0, y: 0, width: 50, height: 50)),
+        HitRegion(id: "candle:1", rect: CGRect(x: 40, y: 0, width: 50, height: 50)),
     ]
     // Overlapping region: the later one is drawn on top, so it wins.
-    let hit = hitElement(at: Point(x: 45, y: 25), in: regions)
+    let hit = hitElement(at: CGPoint(x: 45, y: 25), in: regions)
     #expect(hit?.id == "candle:1")
 
-    let miss = hitElement(at: Point(x: 500, y: 500), in: regions)
+    let miss = hitElement(at: CGPoint(x: 500, y: 500), in: regions)
     #expect(miss == nil)
 }
 

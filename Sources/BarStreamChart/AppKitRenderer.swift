@@ -215,15 +215,6 @@ public func pixel(
 
 #endif
 
-// MARK: - Point conversion
-
-/// Convert an AppKit point into the chart's framework-neutral point.
-#if canImport(AppKit)
-public func chartPoint(_ p: CGPoint) -> Point {
-    Point(x: Double(p.x), y: Double(p.y))
-}
-#endif
-
 // MARK: - Hit testing
 
 /// An interactive element's hit region, in the IR's coordinate space.
@@ -232,10 +223,10 @@ public func chartPoint(_ p: CGPoint) -> Point {
 /// children's bounds, plus the group's transform and clip.
 public struct HitRegion: Equatable {
     public var id: String
-    public var rect: Rect
+    public var rect: CGRect
     public var tooltip: String
 
-    public init(id: String, rect: Rect, tooltip: String = "") {
+    public init(id: String, rect: CGRect, tooltip: String = "") {
         self.id = id
         self.rect = rect
         self.tooltip = tooltip
@@ -271,15 +262,15 @@ private func collectHitRegions(_ shapes: [SpecShape], into out: inout [HitRegion
 }
 
 /// The bounding box of a shape list.
-public func bounds(of shapes: [SpecShape]) -> Rect? {
-    var rects: [Rect] = []
+public func bounds(of shapes: [SpecShape]) -> CGRect? {
+    var rects: [CGRect] = []
     for shape in shapes {
         switch shape {
         case .rect(_, let x, let y, let w, let h, _, _):
-            rects.append(Rect(x: x, y: y, width: w, height: h))
+            rects.append(CGRect(x: x, y: y, width: w, height: h))
         case .line(_, let x1, let y1, let x2, let y2, _):
             rects.append(
-                Rect(
+                CGRect(
                     x: min(x1, x2), y: min(y1, y2),
                     width: abs(x2 - x1), height: abs(y2 - y1)))
         case .path(_, let commands, _):
@@ -299,17 +290,17 @@ public func bounds(of shapes: [SpecShape]) -> Rect? {
                let minY = ys.min(), let maxY = ys.max()
             {
                 rects.append(
-                    Rect(
+                    CGRect(
                         x: minX, y: minY, width: maxX - minX, height: maxY - minY))
             }
         case .text(_, let x, let y, _, _, let size):
-            rects.append(Rect(x: x, y: y, width: 0, height: size))
+            rects.append(CGRect(x: x, y: y, width: 0, height: size))
         case .group(_, let children, _), .interactive(_, let children, _):
             if let b = bounds(of: children) { rects.append(b) }
         }
     }
     guard let first = rects.first else { return nil }
-    return rects.dropFirst().reduce(first) { union($0, $1) }
+    return rects.dropFirst().reduce(first) { $0.union($1) }
 }
 
 /// Find the topmost interactive element under a point.
@@ -317,7 +308,7 @@ public func bounds(of shapes: [SpecShape]) -> Rect? {
 /// Elements are tested in reverse order (last drawn = topmost), which
 /// matches the renderer's own `find_hit_element`.
 public func hitElement(
-    at point: Point, in regions: [HitRegion]
+    at point: CGPoint, in regions: [HitRegion]
 ) -> HitRegion? {
     regions.reversed().first { region in
         // The renderer uses a half-pixel tolerance so points exactly on

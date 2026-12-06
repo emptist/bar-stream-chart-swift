@@ -12,16 +12,18 @@ consumes one bar at a time and produces a list of drawing instructions
 Bar  ->  push()  ->  Chart  ->  shapes()  ->  [SpecShape]  ->  a backend
 ```
 
-The IR is deliberately framework-neutral:
+The IR is deliberately free of any **GUI framework** — no AppKit views, no
+SwiftUI views, no renderer types. It uses CoreGraphics geometry types
+(`CGPoint`, `CGRect`) and nothing else.
 
 - `Sources/BarStreamChart/Chart.swift` — the types, the geometry, and
-  `push` / `pushGenerating`. No UI framework.
+  `push` / `pushGenerating`. No GUI framework.
 - `Sources/BarStreamChart/Shapes.swift` — the per-bar shape generation.
-  No UI framework.
+  No GUI framework.
 - `Sources/BarStreamChart/Viewport.swift` — viewport, zoom, pan, and the
-  affine frame. No UI framework.
+  affine frame. No GUI framework.
 - `Sources/BarStreamChart/Axes.swift` — the axes and crosshair layers,
-  and the six-layer assembly. No UI framework.
+  and the six-layer assembly. No GUI framework.
 
 Backends:
 
@@ -31,6 +33,9 @@ Backends:
   SwiftUI's `Canvas`.
 - `Sources/BarStreamChart/ChartView.swift` — an `NSView` that draws a
   chart, with hover tracking.
+
+**Scope: Apple platforms.** The package targets macOS 13+; the CI runs on
+`macos-latest` only.
 
 ## The two properties that matter
 

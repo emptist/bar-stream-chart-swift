@@ -139,7 +139,7 @@ public struct Frame: Equatable {
 public func frame(
     _ chart: Chart,
     vp: Viewport,
-    mouse: Point?
+    mouse: CGPoint?
 ) -> Frame {
     guard chart.count > 0 else {
         let identity = Affine(scaleX: 1, scaleY: 1, dx: 0, dy: 0)

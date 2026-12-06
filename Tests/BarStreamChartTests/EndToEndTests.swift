@@ -120,7 +120,8 @@ func hitTestFindsCandle() {
 
     // The first region's own centre must hit that region.
     guard let first = regions.first else { return }
-    let centre = Point(x: first.rect.midX, y: first.rect.midY)
+    let centre = CGPoint(
+        x: first.rect.midX, y: first.rect.midY)
     let hit = hitElement(at: centre, in: regions)
     #expect(hit != nil)
     #expect(hit?.id == first.id)

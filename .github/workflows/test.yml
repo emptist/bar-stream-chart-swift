@@ -8,20 +8,14 @@ on:
 
 jobs:
   test:
-    name: test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest]
+    name: test
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
-      # The runners already ship Swift; no setup step is needed.
+      # The macOS runner already ships Swift; no setup step is needed.
       - name: Show toolchain
-        run: |
-          swift --version
-          uname -a
+        run: swift --version
 
       - name: Build
         run: swift build -c release --disable-sandbox
@@ -34,13 +28,3 @@ jobs:
 
       - name: Test
         run: swift test --disable-sandbox
-
-  # The off-screen rendering and pixel assertions are macOS-only
-  # (AppKit). The rest of the suite runs on both.
-  render-macos:
-    name: render check (macOS)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Test
-        run: swift test --disable-sandbox --filter "renders|pixels|ChartView"

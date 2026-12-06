@@ -17,11 +17,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-// The SwiftUI backend is Apple-only. On other platforms the AppKit /
-// CoreGraphics backend (or a wire-protocol backend) is used instead --
-// the chart core itself has no UI framework dependency.
-#if canImport(SwiftUI)
-
 import SwiftUI
 
 #if canImport(AppKit)
@@ -161,5 +156,3 @@ public struct ChartCanvas: View {
         .frame(width: width, height: height)
     }
 }
-
-#endif

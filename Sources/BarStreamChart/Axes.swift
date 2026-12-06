@@ -15,6 +15,10 @@
 
 import Foundation
 
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
+
 /// The crosshair colour.
 let crosshairHex = "#6e7681"
 
@@ -78,7 +82,7 @@ func crosshairLayer(
     _ p: Panes,
     _ liveTmin: Double,
     _ liveTmax: Double,
-    _ mouse: Point?
+    _ mouse: CGPoint?
 ) -> [SpecShape] {
     guard let mouse else { return [] }
     guard mouse.x >= p.price.left && mouse.x <= p.price.right else {
@@ -182,7 +186,7 @@ public struct ChartShapes {
 public func shapes(
     _ chart: Chart,
     vp: Viewport,
-    mouse: Point?
+    mouse: CGPoint?
 ) -> ChartShapes {
     let f = frame(chart, vp: vp, mouse: mouse)
 
