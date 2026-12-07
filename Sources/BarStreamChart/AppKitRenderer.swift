@@ -215,6 +215,8 @@ public func pixel(
 
 #endif
 
+// MARK: - Point conversion
+
 // MARK: - Hit testing
 
 /// An interactive element's hit region, in the IR's coordinate space.

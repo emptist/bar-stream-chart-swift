@@ -33,11 +33,30 @@ open class ChartView: NSView {
 
     /// The interactive elements, for hit testing and tooltips.
     public var hitRegions: [HitRegion] = [] {
-        didSet { needsDisplay = true }
+        didSet {
+            rebuildAccessibilityElements()
+            needsDisplay = true
+        }
     }
 
     /// The element under the pointer, updated by the tracking areas.
     public private(set) var hoveredElement: HitRegion?
+
+    /// The element the user clicked. Set by `mouseDown`.
+    public private(set) var selectedElement: HitRegion?
+
+    /// Called when the user clicks an element.
+    public var onSelect: ((HitRegion) -> Void)?
+
+    /// The accessibility elements vended for the interactive shapes.
+    ///
+    /// The view owns them for as long as the UI is around, as Apple's
+    /// `NSAccessibilityElement.h` requires.
+    private var accessibilityElements: [ChartAccessibilityElement] = []
+
+    private func rebuildAccessibilityElements() {
+        accessibilityElements = self.accessibilityElements(for: hitRegions)
+    }
 
     /// The IR's origin is top-left; AppKit's default is bottom-left.
     /// Flipping the view means the IR coordinates map straight onto the
@@ -81,6 +100,23 @@ open class ChartView: NSView {
         hitElement(at: point, in: hitRegions)
     }
 
+    /// Handle a click: hit-test and report the element.
+    ///
+    /// This is the real event path — a synthetic `NSEvent` routed
+    /// through `NSApplication.sendEvent` reaches this method exactly
+    /// as a user click would, including the window's hit testing.
+    open override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        if let hit = element(at: point) {
+            selectedElement = hit
+            hoveredElement = hit
+            onSelect?(hit)
+            needsDisplay = true
+        } else {
+            super.mouseDown(with: event)
+        }
+    }
+
     open override func mouseMoved(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         hoveredElement = element(at: point)
@@ -106,6 +142,21 @@ open class ChartView: NSView {
             userInfo: nil)
         addTrackingArea(area)
     }
+
+    // MARK: - Accessibility
+
+    /// The accessibility children: one element per interactive shape.
+    ///
+    /// This is what makes a **custom-drawn** chart addressable: the
+    /// accessibility system sees one `NSView`, and this is how the
+    /// individual candles are published into the tree that XCUITest
+    /// and AXUIElement query.
+    open override func accessibilityChildren() -> [Any]? {
+        accessibilityElements
+    }
+
+    /// The chart view itself is a container, not a single element.
+    open override func isAccessibilityElement() -> Bool { false }
 }
 
 #endif
