@@ -7,6 +7,7 @@ let package = Package(
     dependencies: [],
     targets: [
         .target(name: "BarStreamChart"),
+        .executableTarget(name: "axdemo", dependencies: ["BarStreamChart"]),
         .testTarget(name: "BarStreamChartTests", dependencies: ["BarStreamChart"]),
     ]
 )

@@ -71,7 +71,14 @@ open class ChartAccessibilityElement: NSAccessibilityElement {
 
     open override func accessibilityFrame() -> NSRect {
         guard let owner else { return frame }
-        return owner.convert(frame, to: nil)
+        // The accessibility system places the element by this frame, so
+        // it must be in **screen** coordinates -- not the view's, and
+        // not the window's. Converting only to the window's base
+        // coordinates puts every element at the wrong place on screen,
+        /// and a click aimed by that frame lands on nothing.
+        let inWindow = owner.convert(frame, to: nil)
+        guard let window = owner.window else { return inWindow }
+        return window.convertToScreen(inWindow)
     }
 
     open override func accessibilityTopLevelUIElement() -> Any? { owner }
