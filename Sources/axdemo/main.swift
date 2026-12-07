@@ -93,6 +93,12 @@ func serve() {
     let (view, _) = makeChart()
     view.onSelect = { region in
         let line = "clicked \(region.id) tooltip=\(region.tooltip)\n"
+        // Append. `FileHandle(forWritingAtPath:)` returns nil when the
+        // file does not exist yet, so create it first.
+        if !FileManager.default.fileExists(atPath: clickLog) {
+            FileManager.default.createFile(
+                atPath: clickLog, contents: Data(), attributes: nil)
+        }
         if let handle = FileHandle(forWritingAtPath: clickLog) {
             handle.seekToEndOfFile()
             handle.write(Data(line.utf8))
