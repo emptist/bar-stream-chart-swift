@@ -123,9 +123,51 @@ Two deliberate differences:
 swift test --disable-sandbox
 ```
 
-33 tests covering the incremental property, the O(1) bounds, zoom/pan
-clamping, the affine frame, hit testing, and off-screen rendering with
-per-pixel colour assertions.
+41 tests covering the incremental property, the O(1) bounds, zoom/pan
+clamping, the affine frame, hit testing, accessibility (including a
+regression test for the screen-coordinate frame), and off-screen
+rendering with per-pixel colour assertions.
 
 `--disable-sandbox` is needed on some machines: SwiftPM's own sandbox
 can fail with `sandbox-exec: sandbox_apply: Operation not permitted`.
+
+## Accessibility, and driving the chart from another process
+
+A chart draws N candles inside one `NSView`, so the accessibility system
+would see only that view. Apple's documented pattern is to vend one
+`NSAccessibilityElement` per interactive shape, which is what
+`ChartAccessibilityElement` does; the view publishes them through
+`accessibilityChildren`.
+
+`axdemo` is the measurement harness:
+
+```bash
+swift build --disable-sandbox
+
+# a real app window with the chart, recording every click it receives
+./.build/debug/axdemo serve
+
+# a SEPARATE process: walk the running app's accessibility tree
+./.build/debug/axdemo probe <pid>
+
+# ... and inject a system-level click at one of its elements
+./.build/debug/axdemo probe <pid> candle:2
+```
+
+Measured cross-process: the AX tree holds the candles by **identifier**
+and by **role** (`AXButton`), and a `CGEvent` posted from the other
+process is **received** by the app, which selects the right candle.
+
+Three things worth knowing, all found by measurement:
+
+- `accessibilityFrame()` must be in **screen** coordinates. The AX
+  server positions the element by that frame, so window coordinates put
+  every candle in the wrong place and a click aimed by it lands on
+  nothing.
+- AX screen coordinates are **top-left** origin; AppKit's
+  `convertPoint(toScreen:)` is **bottom-left**. The same physical point
+  reads differently from the two APIs.
+- A **background CLI process cannot activate another app** — the target
+  must actually come to the front, or the click goes to whatever app is
+  frontmost.
+
